@@ -1,19 +1,18 @@
 # Wheel Decal Designer
 
-The portable geometry and print-export core behind my browser-based 3D wheel decal configurator.
+This repository contains the standalone geometry and print-export code used by my browser-based 3D wheel decal configurator.
 
-**[Open the live designer →](https://www.stevendoerr.com/wheel-decal)**
+[Open the live designer](https://www.stevendoerr.com/wheel-decal)
 
-The production app turns real rim dimensions into a configurable carbon wheel, maps typography and custom artwork around the rim, previews finishes under HDR lighting, and exports artwork for production. This repository extracts the deterministic TypeScript core with a fresh, auditable history—no private briefs, customer data, binary assets, or environment configuration.
+The live app uses real rim dimensions to build the wheel model, wraps text and uploaded artwork around the rim, previews different finishes under HDR lighting, and exports files for printing. The UI and renderer live in my website project. This repo focuses on the calculations that can be tested without a browser or GPU.
 
-## What is inside
+## Included
 
 - Aero rim cross-section generation from depth and width measurements
-- Shared 3D-to-print coordinate model
+- A shared coordinate model for the 3D preview and print files
 - Road-speed to angular-velocity and motion-blur calculations
-- Deterministic 2048 × 2048 SVG print-guide generation
-- Input guards for physically impossible or unsafe values
-- Unit tests and a minimal GitHub Actions pipeline
+- 2048 × 2048 SVG print guides
+- Input validation, unit tests, and a small CI workflow
 
 ```ts
 import { buildAeroRimProfile, generateTemplateSvg } from "wheel-decal-designer";
@@ -23,7 +22,7 @@ const profile = buildAeroRimProfile(rim);
 const template = generateTemplateSvg(rim);
 ```
 
-## System shape
+## How it fits together
 
 ```mermaid
 flowchart LR
@@ -35,7 +34,7 @@ flowchart LR
     F --> G["PNG / SVG export"]
 ```
 
-The full architecture and tradeoffs are documented in [docs/architecture.md](docs/architecture.md).
+More detail is available in [the architecture notes](docs/architecture.md).
 
 ## Run locally
 
@@ -44,13 +43,12 @@ npm install
 npm run check
 ```
 
-Node 20 or newer is required. The package itself has no runtime dependencies.
+The project requires Node 20 or newer and has no runtime dependencies.
 
-## Why this is a separate repository
+## Repository scope
 
-The live designer is part of a larger private portfolio codebase. Publishing the entire history would also publish unrelated internal planning documents and third-party visual assets. This extraction keeps the technically relevant geometry/export layer reviewable while preserving a clean provenance boundary.
+The complete interface is part of my private website repository and includes licensed fonts, environment maps, and other visual assets that cannot be redistributed here. Keeping this code separate makes the geometry and export logic easy to inspect, test, and reuse.
 
 ## License
 
 MIT © Steven Dörr
-

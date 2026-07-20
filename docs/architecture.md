@@ -1,6 +1,6 @@
 # Architecture notes
 
-The production configurator treats geometry, rendering and export as separate systems. That separation keeps the 3D preview responsive while ensuring print files remain deterministic.
+The configurator keeps geometry, rendering, and export separate. The preview can change as the user works without changing how the print file is calculated.
 
 ```mermaid
 flowchart LR
@@ -14,14 +14,13 @@ flowchart LR
     C --> I["Live product preview"]
 ```
 
-## Design decisions
+## Notes
 
-- **One geometry model, multiple outputs.** The same physical dimensions drive the 3D rim and the exported guide, avoiding preview-to-print drift.
-- **Pure calculations at the boundary.** This package has no DOM, React or Three.js dependency, so the critical math is cheap to test and safe to run in workers.
-- **Explicit validation.** Impossible or unbounded dimensions fail before they reach GPU allocation or file generation.
-- **Deterministic SVG.** Identical input produces identical output, which makes exports cacheable and easy to regression-test.
+- The 3D rim and exported guide use the same dimensions. This prevents the preview and print file from drifting apart.
+- This package does not depend on the DOM, React, or Three.js. Its calculations can run in a worker and are straightforward to test.
+- Invalid dimensions are rejected before the renderer allocates GPU resources or the exporter creates a file.
+- SVG output is deterministic, so it can be cached and covered by regression tests.
 
 ## Production integration
 
-The live application adds a WebGPU-first renderer with a WebGL fallback, physically based carbon and foil materials, progressive HDR environment loading, responsive controls and a print-export workflow. Those UI and asset layers remain outside this public extraction so the repository stays portable and legally clean.
-
+The live application adds a WebGPU renderer with a WebGL fallback, carbon and foil materials, progressive HDR environment loading, responsive controls, and the print workflow. Fonts, environment maps, and interface assets are deliberately not included in this repository.
